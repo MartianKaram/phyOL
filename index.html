@@ -3094,7 +3094,7 @@ FIGS["4.2.3|C1"]=sv(400,170,
  LAMP(180,40)+tx(180,24,'lamp','c sm')+
  tx(60,150,'cell: e.m.f.','c s')+tx(60,164,'energy given to','c sm')+tx(60,175,'each coulomb','c sm')+
  tx(300,86,'p.d. across the lamp:','s')+tx(300,100,'energy transferred','s')+tx(300,112,'per coulomb','s')+eq(300,140,'V = W ÷ Q'),'E.m.f. and potential difference');
-FIGS["4.2.3|C3"]=FIGS["4.2.3|C1"];FIGS["4.2.3|S7"]=FIGS["4.2.3|C1"];FIGS["4.2.3|S6"]=FIGS["4.2.3|C1"];FIGS["4.2.3|C2"]=FIGS["4.2.3|C1"];FIGS["4.2.3|C4"]=FIGS["4.2.3|C1"];
+FIGS["4.2.3|C3"]=FIGS["4.2.3|C1"]; /* each drawing is shown once: this one on C3, the new one on C1 */
 FIGS["4.2.4|C1"]=sv(420,162,
  W('M20 40H60')+W('M100 40H150')+RES(80,40,'R')+W('M20 40V110H150V40')+W('M20 40V75')+
  ln(14,75,26,75,'l')+ln(17,83,23,83,'l th')+W('M20 83V110')+
@@ -3248,7 +3248,7 @@ FIGS["4.2.3|C1"]=sv(440,200,
  loop(50,30,240,110,{top:[{t:'lamp',f:.5,l:'lamp'}],left:[{t:'cell',f:.5}]})+
  tx(30,150,'cell','s ac')+tx(30,164,'e.m.f. = energy','s')+tx(30,177,'given to each coulomb','s')+tx(30,190,'E = W ÷ Q','s ac')+
  tx(250,150,'lamp','s ac')+tx(250,164,'p.d. = energy transferred','s')+tx(250,177,'to the lamp by each coulomb','s')+tx(250,190,'V = W ÷ Q','s ac')+tx(340,64,'both in volts (V)','c s'),'E.m.f. and potential difference');
-["4.2.3|C3","4.2.3|S7","4.2.3|S6","4.2.3|C2","4.2.3|C4"].forEach(k=>FIGS[k]=FIGS["4.2.3|C1"]);
+/* the circuit drawing of 4.2.3 C1 is shown once, on its own block */
 FIGS["4.2.4|C1"]=sv(430,150,
  loop(30,50,180,120,{top:[{t:'res',f:.5,l:'R'}],left:[{t:'cell',f:.5}],right:[{t:'amm',f:.5}]})+
  pa('M80 50V22H93','l')+part('volt',105,22,'h')+pa('M117 22H130V50','l')+J(80,50)+J(130,50)+
@@ -3373,6 +3373,126 @@ FIGS["1.7.3|S4"]=sv(340,190,
  '<path class="l" fill="none" stroke-width="2.2" stroke-dasharray="5 4" d="M46 158 C 80 158, 100 158, 120 150 C 150 120, 165 96, 185 96 C 200 96, 215 112, 230 118 C 240 124, 256 150, 270 158"/>'+
  tx(120,22,'solid: sunny day','s')+tx(120,36,'dashed: cloudy day','s')+tx(70,178,'night: no output','s')+
  tx(300,150,'day','s'),'Solar panel output over one day: zero at night, lower when cloudy');
+
+/* data/edits.js: the notes use the model mark scheme answers, written as standalone sentences, in place of wording written without them. */
+function EBLK(num,id){const s=Object.keys(SLIDES).map(k=>SLIDES[k]).reduce((a,b)=>a.concat(b),[]).find(x=>x.num===num);return s&&(s.blocks||[]).find(b=>b.id===id);}
+function EADD(num,id,arr){const b=EBLK(num,id);if(!b){console.warn('edit target missing',num,id);return;}b.bullets=(b.bullets||[]).concat(arr);}
+function ESET(num,id,arr){const b=EBLK(num,id);if(!b){console.warn('edit target missing',num,id);return;}b.bullets=arr;}
+
+/* the cards for nuclear fuel and solar use the mark scheme answers (m23 P42 Q9, m26 P32 Q3, s26 P42 Q10; examiner report m23 P12 Q10). Fossil fuels, wind, hydroelectric, tides and geothermal have no mark scheme answers, so they keep the notes' own answers. */
+ESET("1.7.3","C2",[
+ "Renewable: solar, wind, waves, tides, hydroelectric, geothermal, biofuels. Non-renewable: fossil fuels, nuclear fuel.",
+ {
+  "cards": [
+   {
+    "h": "Fossil fuels",
+    "adv": [
+     "Reliable.",
+     "Large scale."
+    ],
+    "dis": [
+     "Produce carbon dioxide, which causes global warming.",
+     "Produce other pollution.",
+     "A gas-fired power station produces the greatest atmospheric pollution for each unit of energy generated."
+    ]
+   },
+   {
+    "h": "Nuclear fuel",
+    "adv": [
+     "It gives a continuous supply of energy, available 24 hours a day.",
+     "It is not affected by the weather or by wind strength, and it does not depend on the Sun shining.",
+     "It produces large amounts of energy.",
+     "It produces relatively small amounts of atmospheric pollution."
+    ],
+    "dis": [
+     "Its resources are finite, because nuclear fuel is not renewable.",
+     "It is expensive and difficult to build, and expensive and difficult to decommission.",
+     "There is a danger if any radiation leaks.",
+     "It produces hazardous, radioactive waste, which is difficult to store and must be stored for a long time."
+    ]
+   },
+   {
+    "h": "Solar",
+    "adv": [
+     "Solar energy is a renewable energy source.",
+     "A solar panel can be used anywhere there is sunlight, so it is portable.",
+     "It does not produce greenhouse gases, so it does not contribute to global warming.",
+     "It causes no atmospheric pollution."
+    ],
+    "dis": [
+     "The energy output is small.",
+     "It works only when there is sunlight."
+    ]
+   },
+   {
+    "h": "Wind",
+    "adv": [
+     "Renewable.",
+     "No polluting gases."
+    ],
+    "dis": [
+     "Not reliable. Needs wind.",
+     "Output from one unit is small."
+    ]
+   },
+   {
+    "h": "Hydroelectric",
+    "adv": [
+     "Reliable.",
+     "Quick to start."
+    ],
+    "dis": [
+     "Floods land.",
+     "Destroys habitats."
+    ]
+   },
+   {
+    "h": "Tides",
+    "adv": [
+     "Reliable.",
+     "Predictable."
+    ],
+    "dis": [
+     "Only on some coasts.",
+     "Affects habitats."
+    ]
+   },
+   {
+    "h": "Geothermal",
+    "adv": [
+     "Reliable."
+    ],
+    "dis": [
+     "Only in some places."
+    ]
+   }
+  ]
+ },
+ "§ Give a specific answer. Environmentally friendly or eco-friendly is too vague. Say, for example, it does not produce greenhouse gases.",
+ "Wind and solar energy are renewable. They do not burn fossil fuels, and so they produce no greenhouse gases when they generate electricity."
+]);
+
+/* points taken from the mark schemes of the questions linked to each block */
+EADD("1.1 A","C1",["§ Top-pan balance, for an accurate reading: zero or tare the balance before the measurement, place the measuring cylinder on the centre of the balance, and subtract the mass reading taken before the cylinder was placed on the balance."]);
+EADD("1.1 A","C3",["§ Timing a pendulum: start the stopwatch when the bob is released, or when it passes a certain point on its swing, and stop the timer when the bob returns to its original position. Place a pin or vertical marker at the lowest point of the swing, where the bob moves fastest, to count the oscillations and give more accurate timing. Time at least 10 swings, divide the time for n complete oscillations by n, and describe one complete oscillation. Repeat and take an average of the results."]);
+EADD("1.1 B","S5",["§ Vectors: force, weight, acceleration, momentum, electric field strength and gravitational field strength."]);
+EADD("1.1 B","S7",["§ Find the direction of the resultant with trigonometry, for example tan θ = 3.5 ÷ 2.5, or measure it on a scale diagram. On a scale diagram, draw the correct vector triangle or rectangle and show the resultant vector with an arrow."]);
+EADD("1.3","C1",["§ Weight is a gravitational force: the attraction of the Earth, or another planet, on an object."]);
+EADD("1.7.1","C2",["§ A burning candle: the chemical store of the candle decreases, energy is transferred by radiation (light and infrared waves), and the thermal store of the surroundings increases."]);
+EADD("1.8","C2",["§ Wide tyres have a large contact area, so they exert less pressure on the ground and are less likely to sink into soft ground."]);
+EADD("2.1.2","C3",["§ When the piston pushes the gas into a smaller volume, the particles are closer together, so there are more collisions per unit area with the walls of the cylinder, and the pressure increases. Pressure = force ÷ area."]);
+EADD("2.3.3","C3",["§ Infrared radiation from the Sun reaches the Earth through space and the atmosphere. A black surface is a good absorber of infrared, so it absorbs thermal energy. The energy then passes through a copper pipe by conduction."]);
+EADD("2.3.4","C1",["§ Controls in a cooling experiment: use the same volume of water, the same material, thickness, surface area and shape of beaker, and the same room temperature, or another named environmental condition."]);
+EADD("3.1 A","C5",["§ In a transverse water wave, the particles vibrate (oscillate) at right angles to the direction of propagation."]);
+EADD("3.3 A","C3",["§ Excessive exposure to gamma rays can cause mutation or damage to cells in the body."]);
+EADD("4.2.4","C2",["§ Students may not obtain the same readings because it is difficult to position the crocodile clip accurately, the connection made by the crocodile clip is inconsistent, or the resistance wire is not uniform."]);
+EADD("4.3.1","S2",["§ A d.c. power supply, a lamp and a thermistor in series make a complete series circuit. When the temperature increases, the resistance of the thermistor decreases, so the resistance of the circuit decreases and there is a greater current in the lamp. The lamp becomes brighter, because there is a greater p.d. across it."]);
+EADD("4.5.1","C2",["§ Two coils, P and Q: when switch S is closed, there is a current in coil P, so coil P has a changing magnetic field. The magnetic field from P links with, or cuts, coil Q, so an e.m.f. (a voltage, or a current) is induced in coil Q."]);
+EADD("4.5.5","S2",["§ At the vertical position the turning effect is zero, so the coil can stop, overshoot and come back, or vibrate about the vertical. Past the vertical the turning effect reverses.","§ The split-ring commutator reverses the current every half turn, so the coil rotates continuously in the same direction. The brushes keep the current flowing, and the current can change direction without the wires getting tangled."]);
+EADD("4.5.6","C1",["§ A step-up transformer has two coils of copper wire, wrapped around a soft iron core. It has more turns on the secondary coil than on the primary coil."]);
+EADD("6.1.1","C1",["§ The Earth orbits the Sun once in about 365¼ days. The orbit is almost circular. It is an ellipse."]);
+EADD("6.1.1","S4",["§ The orbit is not exactly circular. The distance from the Sun varies, and the Sun's gravitational pull varies, so r is an average value."]);
+EADD("6.2.2","S2",["§ A light-year is the distance travelled by light in the vacuum of space in one year."]);
 
 /* data/tips.js */
 /* General Tips: from the examiner report key messages and grade thresholds (m26). Blocks have no id, so they show no Core or Extended tag. */
