@@ -1783,6 +1783,13 @@ const helix=(x0,yc,turns,p,rx,ry,start=0)=>{const th0=start===0?0:(start>0?Math.
 const cube=(x,y,s,d)=>rc(x,y,s,s,'fl',1)+pa('M'+x+' '+y+'L'+(x+d)+' '+(y-d)+'H'+(x+s+d)+'L'+(x+s)+' '+y+'Z','fl','style="fill-opacity:.5"')+pa('M'+(x+s)+' '+y+'L'+(x+s+d)+' '+(y-d)+'V'+(y+s-d)+'L'+(x+s)+' '+(y+s)+'Z','fl','style="fill-opacity:.75"');
 const ci=(x,y,r,c='l',x2='')=>'<circle class="'+c+'" cx="'+x+'" cy="'+y+'" r="'+r+'" '+x2+'/>';
 const pa=(d,c='l',x2='')=>'<path class="'+c+'" d="'+d+'" '+x2+'/>';
+/* formula triangle: apex at the top, the bar and the divider end exactly on the sides (butt caps) so nothing sticks out */
+const TRI=(x,y,w,h,top,bl,br)=>{const f=.5,cx=x+w/2,by=y+h*f,ex=w/2*f,B='style="stroke-linecap:butt"',P='M'+cx+' '+y+'L'+(x+w)+' '+(y+h)+'H'+x+'Z';
+ return pa(P,'fl','style="stroke:none"')+
+  '<line class="l" '+B+' x1="'+(cx-ex)+'" y1="'+by+'" x2="'+(cx+ex)+'" y2="'+by+'"/>'+
+  '<line class="l" '+B+' x1="'+cx+'" y1="'+by+'" x2="'+cx+'" y2="'+(y+h)+'"/>'+
+  pa(P,'fl','style="fill:none;stroke-linejoin:round"')+
+  tx(cx,y+h*.37,top,'c b')+tx(x+w*.29,y+h*.85,bl,'c b')+tx(x+w*.71,y+h*.85,br,'c b');};
 const gr=(inner,cls='',st='')=>'<g class="'+cls+'" style="'+st+'">'+inner+'</g>';
 const sine=(x0,x1,cy,A,L,ph=0)=>{let d='';for(let x=x0;x<=x1;x+=1.5){const y=cy-A*Math.sin(2*Math.PI*(x-x0)/L+ph);d+=(d?'L':'M')+E(x)+' '+E(y);}return d;};
 const axes=(x,y,w,h,xl,yl)=>ar(x,y,x+w,y,'l')+ar(x,y,x,y-h,'l')+tx(x+w,y+14,xl,'r')+tx(x+5,y-h+6,yl);
@@ -2564,14 +2571,29 @@ add("1.1 A|C3",ST("Period of a pendulum",[
  {c:["Count 10 swings, T = t ÷ 10","Repeat and take the mean"],d:(c)=>ln(c-30,4,c+30,4,'l th')+ln(c,4,c-20,50,'l d')+ln(c,4,c+20,50,'l d')+ci(c-20,57,6,'fa','style="opacity:.5"')+ci(c+20,57,6,'fa','style="opacity:.5"')+pa('M'+(c-18)+' 74Q'+c+' 82 '+(c+18)+' 74','t','marker-end="url(#ahT)"')+tx(c,44,'x10','c b')}
 ],"Pendulum steps"));
 
-/* 1.4 C2: density */
+/* 1.4 C2: density. The eye is level with the BOTTOM of the meniscus (yb); two separate diagrams, each with the balance */
+const cyl=(c,y,h,yb,tk)=>{const x=c-14,w=28,xl=x+2,xr=x+w-2,yy=yb-3,wall=pa('M'+x+' '+y+'V'+(y+h)+'H'+(x+w)+'V'+y,'l');
+ if(yb==null)return wall;
+ return pa('M'+xl+' '+yy+'Q'+c+' '+(yb+3)+' '+xr+' '+yy+'V'+(y+h-1)+'H'+xl+'Z','fl')+
+  pa('M'+xl+' '+yy+'Q'+c+' '+(yb+3)+' '+xr+' '+yy,'a th')+
+  pa('M'+x+' '+y+'V'+(y+h)+'H'+(x+w)+'V'+y,'l')+
+  (tk?[0,1,2,3,4,5].map(i=>ln(x+w,y+8+i*(h-14)/5,x+w-(i%2?4:7),y+8+i*(h-14)/5,'l')).join(''):'');};
+const sight=(c,yb)=>eye(c+52,yb)+ln(c+41,yb,c+15,yb,'q d')+ar(c+27,yb,c+16,yb,'q');
+const lump=(x,y,r)=>pa('M'+(x-r)+' '+y+'q'+(-r*.1)+' '+(-r*1.1)+' '+(r*.9)+' '+(-r*.9)+'q'+(r*1.2)+' '+(-r*.1)+' '+(r*1.1)+' '+(r*.9)+'q'+(r*.3)+' '+(r*.8)+' '+(-r*.8)+' '+(r*.9)+'q'+(-r*1.1)+' '+(r*.2)+' '+(-r*1.2)+' '+(-r*.8)+'z','fa');
 const scale=(c,txt)=>rc(c-40,70,80,18,'fl',3)+rc(c+2,73,34,12,'fa',2)+tx(c+19,82,txt,'c s');
-add("1.4|C2",ST("Density of a liquid and of an irregular solid",[
- {c:["Mass of the empty","cylinder: reading m₁"],d:(c)=>beaker(c-14,12,28,58)+scale(c,'m₁')},
- {c:["Add liquid, read m₂.","Liquid mass m = m₂ − m₁"],d:(c)=>beaker(c-14,12,28,58,.55)+scale(c,'m₂')+ar(c-30,2,c-12,16,'t')},
- {c:["Read V at the bottom","of the meniscus. ρ = m ÷ V"],d:(c)=>beaker(c-14,10,28,70,.6)+eye(c+52,56)+ar(c+40,56,c+16,56,'q')},
- {c:["Solid: read V₁, lower it","on a thread, read V₂"],d:(c)=>beaker(c-14,10,28,70,.74)+ln(c,0,c,56,'l')+ci(c,60,6,'fa')+ln(c-22,38,c-14,38,'l')+tx(c-26,41,'V₁','r s')+ln(c+14,28,c+22,28,'l')+tx(c+26,31,'V₂','s')}
-],"Density experiment"));
+const rhoTri=(c)=>TRI(c-36,8,72,66,'m','ρ','V');
+add("1.4|C2",ST("Density of a liquid",[
+ {c:["Put the empty measuring","cylinder on the balance: m₁"],d:(c)=>cyl(c,12,58,null,0)+scale(c,'m₁')},
+ {c:["Pour in the liquid. Put it on","the balance: m₂. m = m₂ − m₁"],d:(c)=>cyl(c,12,58,46,0)+scale(c,'m₂')+ar(c-34,6,c-12,22,'t')},
+ {c:["Eye level with the bottom of","the meniscus. Read V"],d:(c)=>cyl(c,8,66,40,1)+sight(c,40)+tx(c-18,43,'V','r s')+ln(c-18,40,c-14,40,'l')},
+ {c:["Use m and V:","ρ = m ÷ V"],d:(c)=>rhoTri(c)}
+],"Density of a liquid"));
+add("1.4|C2",ST("Density of an irregular solid",[
+ {c:["Put the solid on the balance.","Read its mass m"],d:(c)=>lump(c-2,60,9)+scale(c,'m')},
+ {c:["Pour in water. Eye level with","the bottom of the meniscus: V₁"],d:(c)=>cyl(c,8,66,52,1)+sight(c,52)+tx(c-20,50,'V₁','r s')},
+ {c:["Lower the solid on a thread.","Read the new volume V₂"],d:(c)=>ln(c,0,c,52,'l')+cyl(c,8,66,38,1)+lump(c,54,6)+sight(c,38)+ln(c-18,52,c-14,52,'l d')+tx(c-20,50,'V₁','r s')+tx(c-20,36,'V₂','r s')},
+ {c:["V = V₂ − V₁","ρ = m ÷ V"],d:(c)=>rhoTri(c)}
+],"Density of an irregular solid"));
 
 /* 1.5.1 A C2: load-extension */
 add("1.5.1 A|C2",ST("Load and extension of a spring",[
@@ -2788,8 +2810,7 @@ Object.keys(STEPFIG||{}).forEach(k=>{FIGS[k]=(FIGS[k]||'')+STEPFIG[k];});
 /* round 6-7: new diagrams. Waves, signals, equations and key ideas. Wrapped so helper names stay local. */
 (()=>{
 const F=(c,o)=>'style="fill:'+c+(o?';opacity:'+o:'')+'"';
-const tri=(x,y,w,h,top,bl,br)=>pa('M'+(x+w/2)+' '+y+'L'+(x+w)+' '+(y+h)+'H'+x+'Z','fl')+ln(x+w*.22,y+h*.55,x+w*.78,y+h*.55,'l')+ln(x+w/2,y+h*.55,x+w/2,y+h,'l')+
- tx(x+w/2,y+h*.45,top,'c b')+tx(x+w*.3,y+h*.9,bl,'c b')+tx(x+w*.7,y+h*.9,br,'c b');
+const tri=(...a)=>TRI(...a);
 const sq=(x0,hi,lo,bits,wd)=>{let d='M'+x0+' '+(bits[0]?hi:lo);bits.forEach((b,i)=>{const y=b?hi:lo;if(i&&bits[i-1]!==b)d+='V'+y;d+='H'+(x0+(i+1)*wd);});return d;};
 const noise=(x,k)=>Math.sin(x*1.9+k)*2.2+Math.sin(x*.77+2*k)*1.8;
 const nsine=(x0,x1,cy,A,L,k)=>{let d='';for(let x=x0;x<=x1;x+=1.5){const y=cy-A*Math.sin(2*Math.PI*(x-x0)/L)+noise(x,k);d+=(d?'L':'M')+E(x)+' '+E(y);}return d;};
@@ -2829,8 +2850,7 @@ tx(222,170,'Satellites use microwaves:','s ac')+tx(222,184,'they pass through th
 /* round 7: extra diagrams for chapters 1 to 3 (motion, energy, thermal, waves) */
 (()=>{
 const F=(c,o)=>'style="fill:'+c+(o?';opacity:'+o:'')+'"';
-const tri=(x,y,w,h,top,bl,br)=>pa('M'+(x+w/2)+' '+y+'L'+(x+w)+' '+(y+h)+'H'+x+'Z','fl')+ln(x+w*.22,y+h*.55,x+w*.78,y+h*.55,'l')+ln(x+w/2,y+h*.55,x+w/2,y+h,'l')+
- tx(x+w/2,y+h*.45,top,'c b')+tx(x+w*.3,y+h*.9,bl,'c b')+tx(x+w*.7,y+h*.9,br,'c b');
+const tri=(...a)=>TRI(...a);
 const flame=(x,y)=>pa('M'+x+' '+y+'q-9-12 0-22q3 8 9 9q4-9 0-19q14 14 9 32z','a');
 const beaker=(x,y,w,h,lq)=>(lq?rc(x+2,y+h*(1-lq),w-4,h*lq-2,'fl'):'')+pa('M'+x+' '+y+'V'+(y+h)+'H'+(x+w)+'V'+y,'l');
 const person=(x,y)=>ci(x,y-14,5,'l')+ln(x,y-9,x,y+10,'l')+ln(x-8,y-2,x+8,y-2,'l')+ln(x,y+10,x-6,y+24,'l')+ln(x,y+10,x+6,y+24,'l');
@@ -2874,7 +2894,7 @@ FIGS["1.3|C2"]=sv(380,150,
 FIGS["1.3|C1"]=FIGS["1.3|C2"];FIGS["1.3|S5"]=FIGS["1.3|C2"];
 FIGS["1.4|C1"]=sv(380,138,
  rc(40,30,70,56,'fl',3)+tx(75,54,'m = 270 g','c s')+tx(75,70,'V = 100 cm³','c s')+
- tri(150,18,90,78,'ρ','m','V')+tx(195,114,'ρ = m ÷ V','c b ac')+
+ tri(150,18,90,78,'m','ρ','V')+tx(195,114,'ρ = m ÷ V','c b ac')+
  tx(310,50,'ρ = 270 ÷ 100','c s')+eq(310,68,'= 2.7 g / cm³')+tx(310,92,'1 g / cm³ = 1000','c sm')+tx(310,104,'kg / m³','c sm'),'Density');
 FIGS["1.4|S4"]=sv(360,150,
  rc(30,16,100,100,'l',4)+rc(31,17,98,28,'fq',2,F('#E2E3D5','.8'))+rc(31,45,98,34,'fl')+rc(31,79,98,36,'fx',2,F('#4A4455','.55'))+
@@ -2934,7 +2954,7 @@ FIGS["1.7.3|S7"]=sv(420,160,
 FIGS["1.8|C1"]=sv(380,150,
  rc(30,38,60,50,'fa',3)+ar(60,6,60,36,'a')+tx(100,22,'F = 100 N','s')+ln(20,88,100,88,'l th')+tx(60,106,'A = 2 m²','c s')+eq(60,122,'p = 50 Pa')+
  rc(150,56,24,32,'fa',3)+ar(162,6,162,54,'a')+tx(190,22,'F = 100 N','s')+ln(140,88,184,88,'l th')+tx(162,106,'A = 0.5 m²','c s')+eq(162,122,'p = 200 Pa')+
- tri(270,22,90,78,'p','F','A')+tx(315,118,'p = F ÷ A','c b ac'),'Pressure');
+ tri(270,22,90,78,'F','p','A')+tx(315,118,'p = F ÷ A','c b ac'),'Pressure');
 FIGS["1.5.1 B|C4"]=sv(380,120,
  road(20,360,76)+rc(150,48,50,28,'fl',3)+ar(150,62,100,62,'t')+tx(120,54,'friction 6 N','c s')+ar(200,62,250,62,'a')+tx(235,54,'pull 6 N','c s')+
  ar(260,36,330,36,'q')+tx(295,28,'velocity','c s')+tx(190,104,'balanced forces: resultant 0, so the velocity stays the same','c s ac'),'Newton first law');
@@ -3072,8 +3092,7 @@ FIGS["3.4 A|C4"]=sv(360,170,
 /* round 7: extra diagrams for chapters 4 to 6 (electricity, nuclear, space). Circuit parts follow the syllabus symbols. */
 (()=>{
 const F=(c,o)=>'style="fill:'+c+(o?';opacity:'+o:'')+'"';
-const tri=(x,y,w,h,top,bl,br)=>pa('M'+(x+w/2)+' '+y+'L'+(x+w)+' '+(y+h)+'H'+x+'Z','fl')+ln(x+w*.22,y+h*.55,x+w*.78,y+h*.55,'l')+ln(x+w/2,y+h*.55,x+w/2,y+h,'l')+
- tx(x+w/2,y+h*.45,top,'c b')+tx(x+w*.3,y+h*.9,bl,'c b')+tx(x+w*.7,y+h*.9,br,'c b');
+const tri=(...a)=>TRI(...a);
 const eq=(x,y,t)=>tx(x,y,t,'c b ac');
 /* symbols: horizontal wire at y, centred on x */
 const RES=(x,y,t)=>rc(x-14,y-6,28,12,'l')+(t?tx(x,y-10,t,'c sm'):'');
@@ -3223,8 +3242,7 @@ FIGS["6.1.2 B|C4"]=sv(400,120,
 /* data/figs16.js */
 /* round 7: circuit diagrams redrawn with a helper that places syllabus symbols on closed wires */
 (()=>{
-const tri=(x,y,w,h,top,bl,br)=>pa('M'+(x+w/2)+' '+y+'L'+(x+w)+' '+(y+h)+'H'+x+'Z','fl')+ln(x+w*.22,y+h*.55,x+w*.78,y+h*.55,'l')+ln(x+w/2,y+h*.55,x+w/2,y+h,'l')+
- tx(x+w/2,y+h*.45,top,'c b')+tx(x+w*.3,y+h*.9,bl,'c b')+tx(x+w*.7,y+h*.9,br,'c b');
+const tri=(...a)=>TRI(...a);
 const eq=(x,y,t)=>tx(x,y,t,'c b ac');
 const GAP={res:14,cell:4,lamp:10,amm:10,volt:10};
 /* part at (x,y) on a wire that runs horizontally (h) or vertically (v) */
@@ -3350,11 +3368,11 @@ const eyeS=()=>ci(210,90,52,'l','fill="none"')+pa('M252.6 60.2A52 52 0 0 1 252.6
 FIGS["3.2.3|S8"]=sv(420,170,
  tx(190,14,'Short sight: a diverging lens spreads the rays a little','c cap')+eyeS()+lensDv(60,90,30)+
  ln(8,76,60,76,'a')+ln(8,90,60,90,'a')+ln(8,104,60,104,'a')+ln(60,76,178,72,'a')+ln(60,90,178,90,'a')+ln(60,104,178,108,'a')+
- ar(178,72,252.6,90,'a')+ar(178,90,252.6,90,'a')+ar(178,108,252.6,90,'a')+tx(60,140,'diverging','c sm')+tx(60,152,'lens','c sm')+tx(210,160,'rays meet on the retina','c sm'),'Correcting short sight')+
+ ar(178,72,261.4,90,'a')+ar(178,90,261.4,90,'a')+ar(178,108,261.4,90,'a')+tx(60,140,'diverging','c sm')+tx(60,152,'lens','c sm')+tx(210,160,'rays meet on the retina','c sm'),'Correcting short sight')+
  sv(420,170,
  tx(190,14,'Long sight: a converging lens bends the rays in','c cap')+eyeS()+lensCv(60,90,30)+
  ln(8,90,60,90,'a')+ln(8,90,60,74,'a')+ln(8,90,60,106,'a')+ln(60,74,178,80,'a')+ln(60,90,178,90,'a')+ln(60,106,178,100,'a')+
- ar(178,80,252.6,90,'a')+ar(178,90,252.6,90,'a')+ar(178,100,252.6,90,'a')+tx(60,140,'converging','c sm')+tx(60,152,'lens','c sm')+tx(210,160,'rays meet on the retina','c sm'),'Correcting long sight');
+ ar(178,80,261.4,90,'a')+ar(178,90,261.4,90,'a')+ar(178,100,261.4,90,'a')+tx(60,140,'converging','c sm')+tx(60,152,'lens','c sm')+tx(210,160,'rays meet on the retina','c sm'),'Correcting long sight');
 /* convection with the heater centred: warm side crimson, cool side teal */
 FIGS["2.3.2|C1"]=sv(340,180,
  rc(20,14,300,134,'l',10,'style="opacity:.5"')+
@@ -3471,6 +3489,24 @@ ESET("1.7.3","C2",[
  "§ Give a specific answer. Environmentally friendly or eco-friendly is too vague. Say, for example, it does not produce greenhouse gases.",
  "Wind and solar energy are renewable. They do not burn fossil fuels, and so they produce no greenhouse gases when they generate electricity."
 ]);
+
+/* formula triangles for the other equations: each shows the triangle, the equation and the three forms ("cover the one you want") */
+(()=>{
+const T3=(k,top,bl,br,eqn,fm,ex)=>{
+ FIGS[k]=(FIGS[k]||'')+sv(380,150,
+  TRI(24,12,100,86,top,bl,br)+tx(74,120,eqn,'c b ac')+
+  tx(228,22,'cover the one you want','s ac')+fm.map((s,i)=>tx(228,42+i*17,s,'s')).join('')+
+  tx(228,106,ex[0],'s')+tx(228,122,ex[1],'s ac'),'Formula triangle for '+eqn);};
+T3("1.2 A|C3",'s','v','t','v = s ÷ t',['s = v × t','t = s ÷ v','v = s ÷ t'],['s = 100 m, t = 20 s','v = 5 m / s']);
+T3("1.2 A|S9",'Δv','a','Δt','a = Δv ÷ Δt',['Δv = a × Δt','Δt = Δv ÷ a','a = Δv ÷ Δt'],['Δv = 12 m / s, Δt = 4 s','a = 3 m / s²']);
+T3("1.5.1 B|S11",'F','m','a','F = m a',['F = m × a','m = F ÷ a','a = F ÷ m'],['m = 1500 kg, a = 2 m / s²','F = 3000 N']);
+T3("1.5.1 A|S9",'F','k','x','F = k x',['F = k × x','k = F ÷ x','x = F ÷ k'],['k = 200 N / m, x = 0.05 m','F = 10 N']);
+T3("1.6|S1",'p','m','v','p = m v',['p = m × v','m = p ÷ v','v = p ÷ m'],['m = 2 kg, v = 5 m / s','p = 10 kg m / s']);
+T3("1.7.2 · 1.7.4|W2",'W','F','d','W = F d',['W = F × d','F = W ÷ d','d = W ÷ F'],['F = 40 N, d = 3 m','W = 120 J']);
+T3("1.7.2 · 1.7.4|P1",'W','P','t','P = W ÷ t',['W = P × t','t = W ÷ P','P = W ÷ t'],['W = 600 J, t = 20 s','P = 30 W']);
+T3("3.1 A|C4",'v','f','λ','v = f λ',['v = f × λ','f = v ÷ λ','λ = v ÷ f'],['f = 500 Hz, λ = 0.68 m','v = 340 m / s']);
+T3("4.2.3|S6",'W','E','Q','E = W ÷ Q',['W = E × Q','Q = W ÷ E','E = W ÷ Q'],['W = 12 J, Q = 4 C','E = 3 V']);
+})();
 
 /* points taken from the mark schemes of the questions linked to each block */
 EADD("1.1 A","C1",["§ Top-pan balance, for an accurate reading: zero or tare the balance before the measurement, place the measuring cylinder on the centre of the balance, and subtract the mass reading taken before the cylinder was placed on the balance."]);
